@@ -1,8 +1,11 @@
 import { Injectable } from '@nestjs/common';
+import { LoginDto } from './dto/login.dto';
 
 @Injectable()
 export class AuthService {
-  metodoNovo() {
-    return 'Olá do authservice';
+  doLogin(loginDto: LoginDto) {
+    console.log(loginDto);
+
+    return loginDto;
   }
 }
