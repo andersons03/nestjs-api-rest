@@ -8,6 +8,8 @@ export class AuthController {
 
   @Post('login')
   login(@Body() loginDto: LoginDto) {
+    console.log(typeof loginDto, loginDto instanceof LoginDto);
+
     return this.authservice.doLogin(loginDto);
   }
 }
