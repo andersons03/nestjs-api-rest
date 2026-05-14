@@ -37,4 +37,12 @@ export class UserService {
     const created = await this.usersRepository.save(newUser);
     return created;
   }
+
+  findByEmail(email: string) {
+    return this.usersRepository.findOneBy({ email });
+  }
+
+  save(user: User) {
+    return this.usersRepository.save(user);
+  }
 }
