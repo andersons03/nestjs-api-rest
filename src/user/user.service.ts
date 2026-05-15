@@ -42,6 +42,10 @@ export class UserService {
     return this.usersRepository.findOneBy({ email });
   }
 
+  findById(id: string) {
+    return this.usersRepository.findOneBy({ id });
+  }
+
   save(user: User) {
     return this.usersRepository.save(user);
   }
