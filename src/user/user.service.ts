@@ -1,9 +1,15 @@
-import { ConflictException, Injectable } from '@nestjs/common';
+import {
+  BadRequestException,
+  ConflictException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { User } from './entities/user.entity';
 import { Repository } from 'typeorm';
 import { CreateUserDto } from './dto/create-user.dto';
 import { HashingService } from 'src/common/hasinng/hasinng.service';
+import { UpdateUserDto } from './dto/update-user.dto';
 
 @Injectable()
 export class UserService {
@@ -12,17 +18,32 @@ export class UserService {
     private readonly hashingService: HashingService,
   ) {}
 
-  async create(dto: CreateUserDto) {
-    // Email precisa ser unico
+  async failIfEmailExists(email: string) {
     const exist = await this.usersRepository.exists({
       where: {
-        email: dto.email,
+        email,
       },
     });
 
     if (exist) {
       throw new ConflictException('E-mail já existe');
     }
+  }
+
+  async findOneByOrFall(userData: Partial<User>) {
+    const user = await this.usersRepository.findOneBy(userData);
+
+    if (!user) {
+      throw new NotFoundException('Usuáro não encontrada');
+    }
+
+    return user;
+  }
+
+  async create(dto: CreateUserDto) {
+    // Email precisa ser unico
+
+    await this.failIfEmailExists(dto.email);
 
     // Precisa faze hash de senha
     const hashedPassword = await this.hashingService.hash(dto.password);
@@ -44,6 +65,25 @@ export class UserService {
 
   findById(id: string) {
     return this.usersRepository.findOneBy({ id });
+  }
+
+  async update(id: string, dto: UpdateUserDto) {
+    // return this.usersRepository.findOneBy({ id });
+    if (!dto.name && !dto.email) {
+      throw new BadRequestException('Dados não enviados');
+    }
+
+    const user = await this.findOneByOrFall({ id });
+
+    user.name = dto.name ?? user.name;
+
+    if (dto.email && dto.email !== user.email) {
+      await this.failIfEmailExists(dto.email);
+      user.email = dto.email;
+      user.forceLogout = true;
+    }
+
+    return this.save(user);
   }
 
   save(user: User) {
