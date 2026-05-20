@@ -3,6 +3,7 @@ import {
   ConflictException,
   Injectable,
   NotFoundException,
+  UnauthorizedException,
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { User } from './entities/user.entity';
@@ -10,6 +11,7 @@ import { Repository } from 'typeorm';
 import { CreateUserDto } from './dto/create-user.dto';
 import { HashingService } from 'src/common/hasinng/hasinng.service';
 import { UpdateUserDto } from './dto/update-user.dto';
+import { UpdatePasswordUserDto } from './dto/update-password';
 
 @Injectable()
 export class UserService {
@@ -82,6 +84,23 @@ export class UserService {
       user.email = dto.email;
       user.forceLogout = true;
     }
+
+    return this.save(user);
+  }
+
+  async updatePassword(id: string, dto: UpdatePasswordUserDto) {
+    const user = await this.findOneByOrFall({ id });
+    const isCurrentPasswordValid = await this.hashingService.compare(
+      dto.currentPassword,
+      user.password,
+    );
+
+    if (!isCurrentPasswordValid) {
+      throw new UnauthorizedException('Senha atual inválida');
+    }
+
+    user.password = await this.hashingService.hash(dto.newPassword);
+    user.forceLogout = true;
 
     return this.save(user);
   }

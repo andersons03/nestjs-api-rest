@@ -14,3 +14,4 @@ services:
       - '5050:80'
     depends_on:
       - db
+    network_mode: 'host'

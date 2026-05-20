@@ -15,6 +15,7 @@ import { JwtAuthGuard } from 'src/auth/guards/jwt-auth.guard';
 import type { AuthenticatedRequest } from 'src/auth/types/authenticated-request';
 import { UpdateUserDto } from './dto/update-user.dto';
 import { ResponseUserDto } from './dto/response-user.dto';
+import { UpdatePasswordUserDto } from './dto/update-password';
 
 @Controller('user')
 export class UserController {
@@ -41,6 +42,18 @@ export class UserController {
   @Patch('me')
   async update(@Req() req: AuthenticatedRequest, @Body() dto: UpdateUserDto) {
     const user = await this.userService.update(req.user.id, dto);
+    return new ResponseUserDto(user);
+  }
+
+  @UseGuards(JwtAuthGuard)
+  @Patch('me/password')
+  async updatePassword(
+    @Req() req: AuthenticatedRequest,
+    @Body() dto: UpdatePasswordUserDto,
+  ) {
+    console.log(req);
+
+    const user = await this.userService.updatePassword(req.user.id, dto);
     return new ResponseUserDto(user);
   }
 }
