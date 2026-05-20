@@ -42,6 +42,14 @@ export class UserService {
     return user;
   }
 
+  findByEmail(email: string) {
+    return this.usersRepository.findOneBy({ email });
+  }
+
+  findById(id: string) {
+    return this.usersRepository.findOneBy({ id });
+  }
+
   async create(dto: CreateUserDto) {
     // Email precisa ser unico
 
@@ -59,14 +67,6 @@ export class UserService {
 
     const created = await this.usersRepository.save(newUser);
     return created;
-  }
-
-  findByEmail(email: string) {
-    return this.usersRepository.findOneBy({ email });
-  }
-
-  findById(id: string) {
-    return this.usersRepository.findOneBy({ id });
   }
 
   async update(id: string, dto: UpdateUserDto) {
@@ -103,6 +103,12 @@ export class UserService {
     user.forceLogout = true;
 
     return this.save(user);
+  }
+
+  async remove(id: string) {
+    const user = await this.findOneByOrFall({ id });
+    await this.usersRepository.delete({ id });
+    return user;
   }
 
   save(user: User) {
