@@ -33,5 +33,5 @@ export class Post {
   createdAt!: Date;
 
   @UpdateDateColumn()
-  updateddAt!: Date;
+  updatedAt!: Date;
 }
