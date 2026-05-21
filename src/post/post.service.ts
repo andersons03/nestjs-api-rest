@@ -1,6 +1,11 @@
-import { BadRequestException, Injectable, Logger } from '@nestjs/common';
+import {
+  BadRequestException,
+  Injectable,
+  Logger,
+  NotFoundException,
+} from '@nestjs/common';
 import { CreatePostDto } from './dto/create-post.dto';
-import { UpdatePostDto } from './dto/update-post.dto';
+// import { UpdatePostDto } from './dto/update-post.dto';
 import { Post } from './entities/post.entity';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
@@ -43,13 +48,74 @@ export class PostService {
     return `This action returns all post`;
   }
 
-  findOne(id: number) {
-    return `This action returns a #${id} post`;
+  async findOneOrFail(postData: Partial<Post>) {
+    const post = await this.findOne(postData);
+
+    if (!post) {
+      throw new NotFoundException('Post não encontrado');
+    }
+
+    return post;
   }
 
-  update(id: number, updatePostDto: UpdatePostDto) {
-    return `This action updates a #${id} post`;
+  async findOne(postData: Partial<Post>) {
+    // return `This action returns a #${id} post`;
+
+    const post = await this.postRepository.findOne({
+      where: postData,
+      relations: ['author'],
+    });
+
+    return post;
   }
+
+  async findOneOwnedOrFail(postData: Partial<Post>, author: User) {
+    const post = await this.findOneOwned(postData, author);
+
+    if (!post) {
+      throw new NotFoundException('Post não encontrado');
+    }
+
+    return post;
+  }
+
+  async findOneOwned(postData: Partial<Post>, author: User) {
+    // return `This action returns a #${id} post`;
+
+    const post = await this.postRepository.findOne({
+      where: {
+        ...postData,
+        author: { id: author.id },
+      },
+      relations: ['author'],
+    });
+
+    console.log(post);
+
+    return post;
+  }
+
+  async findAllOwned(author: User) {
+    // return `This action returns a #${id} post`;
+
+    const post = await this.postRepository.find({
+      where: {
+        author: { id: author.id },
+      },
+      order: {
+        createdAt: 'DESC',
+      },
+      relations: ['author'],
+    });
+
+    // console.log(post);
+
+    return post;
+  }
+
+  // update(id: number, updatePostDto: UpdatePostDto) {
+  //   return `This action updates a #${id} post`;
+  // }
 
   remove(id: number) {
     return `This action removes a #${id} post`;
