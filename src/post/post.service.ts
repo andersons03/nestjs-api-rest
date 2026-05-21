@@ -5,7 +5,7 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { CreatePostDto } from './dto/create-post.dto';
-// import { UpdatePostDto } from './dto/update-post.dto';
+import { UpdatePostDto } from './dto/update-post.dto';
 import { Post } from './entities/post.entity';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
@@ -90,7 +90,7 @@ export class PostService {
       relations: ['author'],
     });
 
-    console.log(post);
+    // console.log(post);
 
     return post;
   }
@@ -113,9 +113,25 @@ export class PostService {
     return post;
   }
 
-  // update(id: number, updatePostDto: UpdatePostDto) {
-  //   return `This action updates a #${id} post`;
-  // }
+  async update(
+    postData: Partial<Post>,
+    updatePostDto: UpdatePostDto,
+    author: User,
+  ) {
+    if (Object.keys(updatePostDto).length === 0) {
+      throw new BadRequestException('Dados não enviados');
+    }
+
+    const post = await this.findOneOwnedOrFail(postData, author);
+
+    post.title = updatePostDto.title ?? post.title;
+    post.content = updatePostDto.content ?? post.content;
+    post.excerpt = updatePostDto.excerpt ?? post.excerpt;
+    post.coverImageUrl = updatePostDto.coverImageUrl ?? post.coverImageUrl;
+    post.published = updatePostDto.published ?? post.published;
+
+    return this.postRepository.save(post);
+  }
 
   remove(id: number) {
     return `This action removes a #${id} post`;

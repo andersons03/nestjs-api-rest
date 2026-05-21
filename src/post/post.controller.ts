@@ -12,11 +12,10 @@ import {
 } from '@nestjs/common';
 import { PostService } from './post.service';
 import { CreatePostDto } from './dto/create-post.dto';
-import { UpdatePostDto } from './dto/update-post.dto';
 import { JwtAuthGuard } from 'src/auth/guards/jwt-auth.guard';
+import { UpdatePostDto } from './dto/update-post.dto';
 import type { AuthenticatedRequest } from 'src/auth/types/authenticated-request';
 import { PostResponseDto } from './dto/post-response';
-import { timeStamp } from 'console';
 
 @Controller('post')
 export class PostController {
@@ -56,6 +55,17 @@ export class PostController {
   // update(@Param('id') id: string, @Body() updatePostDto: UpdatePostDto) {
   //   return this.postService.update(+id, updatePostDto);
   // }
+
+  @UseGuards(JwtAuthGuard)
+  @Patch('me/:id')
+  async update(
+    @Req() req: AuthenticatedRequest,
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body() updatePostDto: UpdatePostDto,
+  ) {
+    const post = await this.postService.update({ id }, updatePostDto, req.user);
+    return new PostResponseDto(post);
+  }
 
   @Delete(':id')
   remove(@Param('id') id: string) {
