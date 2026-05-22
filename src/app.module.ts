@@ -5,6 +5,8 @@ import { PostModule } from './post/post.module';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { UploadModule } from './upload/upload.module';
+import { APP_FILTER } from '@nestjs/core';
+import { AllExcerptionsFilter } from './common/filters/all-exceptions.filter';
 
 @Module({
   imports: [
@@ -41,7 +43,7 @@ import { UploadModule } from './upload/upload.module';
     UploadModule,
   ],
   controllers: [],
-  providers: [],
+  providers: [{ provide: APP_FILTER, useClass: AllExcerptionsFilter }],
   exports: [],
 })
 export class AppModule {}
