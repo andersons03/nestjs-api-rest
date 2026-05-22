@@ -44,10 +44,6 @@ export class PostService {
     return postCreated;
   }
 
-  findAll() {
-    return `This action returns all post`;
-  }
-
   async findOneOrFail(postData: Partial<Post>) {
     const post = await this.findOne(postData);
 
@@ -110,6 +106,17 @@ export class PostService {
 
     // console.log(post);
 
+    return post;
+  }
+
+  async findAll(postData: Partial<Post>) {
+    const post = await this.postRepository.find({
+      where: postData,
+      order: {
+        createdAt: 'DESC',
+      },
+      relations: ['author'],
+    });
     return post;
   }
 

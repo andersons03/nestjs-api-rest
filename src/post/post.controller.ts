@@ -51,6 +51,24 @@ export class PostController {
     return new PostResponseDto(post);
   }
 
+  @Get()
+  async findAllPublished() {
+    const posts = await this.postService.findAll({ published: true });
+
+    return posts.map(post => new PostResponseDto(post));
+  }
+
+  @Get(':slug')
+  async findOnePublished(@Param('slug') slug: string) {
+    // return this.postService.findOne(+id);
+    const post = await this.postService.findOneOrFail({
+      slug,
+      published: true,
+    });
+
+    return new PostResponseDto(post);
+  }
+
   // @Patch(':id')
   // update(@Param('id') id: string, @Body() updatePostDto: UpdatePostDto) {
   //   return this.postService.update(+id, updatePostDto);
